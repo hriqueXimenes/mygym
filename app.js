@@ -144,25 +144,38 @@ function vWorkout(d, c) {
   const ex = exer(it.exId) || { name: '?', desc: '' };
   const st = stats(it.exId);
 
+  // todas as séries deste exercício no último treino em que ele foi feito
+  let lastSets = [], lastDate = null;
+  for (let i = S.history.length - 1; i >= 0 && !lastSets.length; i--) {
+    lastSets = S.history[i].entries.filter(e => e.exId === it.exId);
+    lastDate = S.history[i].start || S.history[i].date;
+  }
+  const same = lastSets.find(e => e.set === c.set);
+
   let info;
-  if (st.last) {
+  if (lastSets.length) {
     const u = st.last.unit;
     const dl = st.delta;
     const txt = dl == null ? 'Primeiro registro deste exercício.'
       : dl > 0 ? `Da última vez, foi aumentado ${fmt(dl)} ${u}.`
       : dl < 0 ? `Da última vez, foi reduzido ${fmt(-dl)} ${u}.`
       : 'Da última vez, o peso foi mantido.';
-    info = `<div class="eyebrow">Último peso registrado</div><div class="v">${fmt(st.last.w)} ${u}</div><div class="d">${txt}</div>`;
+    info = `<div class="eyebrow">Última vez · ${dShort(lastDate)}</div>
+      <div class="lastsets">${lastSets.map(e => `<div class="ls ${e.set === c.set ? 'cur' : ''}">
+        <span class="k">Série ${e.set}</span><span class="v">${fmt(e.w)} <small>${e.unit}</small></span></div>`).join('')}</div>
+      <div class="d">${txt}</div>`;
   } else if (it.w != null) {
     info = `<div class="eyebrow">Peso sugerido</div><div class="v">${fmt(it.w)} ${it.unit}</div><div class="d">Ainda sem registro anterior.</div>`;
   } else {
     info = `<div class="eyebrow">Último peso registrado</div><div class="v">—</div><div class="d">Ainda sem registro anterior.</div>`;
   }
 
+  // sugestão para o campo: mesma série da última vez > série anterior de hoje > maior peso anterior > sugerido
   let val = draft;
   if (val == null) {
     const prev = c.entries.slice().reverse().find(e => e.exId === it.exId);
-    if (prev) val = fmt(conv(prev.w, prev.unit, S.unit));
+    if (same) val = fmt(conv(same.w, same.unit, S.unit));
+    else if (prev) val = fmt(conv(prev.w, prev.unit, S.unit));
     else if (st.last) val = fmt(conv(st.last.w, st.last.unit, S.unit));
     else if (it.w != null) val = fmt(conv(it.w, it.unit, S.unit));
     else val = '';
