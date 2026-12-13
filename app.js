@@ -33,6 +33,13 @@ const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isF
 const fmt = n => String(Math.round(n * 10) / 10).replace('.', ',');
 const conv = (w, from, to) => from === to ? w : (from === 'kg' ? w * LB_PER_KG : w / LB_PER_KG);
 const h = fn => H.push(fn) - 1;
+/* "100 lb = 45,4 kg": o peso digitado na outra unidade */
+const convText = v => {
+  const n = num(v);
+  if (n == null) return '';
+  const other = S.unit === 'lb' ? 'kg' : 'lb';
+  return `${fmt(n)} ${S.unit} = ${fmt(conv(n, S.unit, other))} ${other}`;
+};
 const $ = id => document.getElementById(id);
 const prog = id => S.programs.find(p => p.id === id);
 const exer = id => S.exercises.find(e => e.id === id);
@@ -189,6 +196,7 @@ function vWorkout(d, c) {
     const el = $('w');
     el.value = draft = fmt(Math.max(0, (num(el.value) || 0) + d));
     el.classList.remove('bad');
+    $('cv').textContent = convText(el.value);
     return false;
   };
   const confirmSet = () => {
@@ -225,10 +233,11 @@ function vWorkout(d, c) {
     <label for="w">Peso que estou fazendo agora</label>
     <div class="wrow">
       <button class="stepb" data-c="${h(() => step(-5))}" aria-label="Diminuir 5">−</button>
-      <input id="w" type="text" inputmode="decimal" autocomplete="off" value="${esc(val)}" data-i="${h(v => { draft = v; })}">
+      <input id="w" type="text" inputmode="decimal" autocomplete="off" value="${esc(val)}" data-i="${h(v => { draft = v; $('cv').textContent = convText(v); })}">
       <button class="stepb" data-c="${h(() => step(5))}" aria-label="Aumentar 5">+</button>
       ${unitSeg(S.unit, u => { draft = $('w').value; S.unit = u; })}
     </div>
+    <p id="cv" class="conv">${esc(convText(val))}</p>
     <button class="btn" data-c="${h(confirmSet)}">Confirmar</button>
     <div class="links"><button class="link" data-c="${h(skip)}">Pular exercício</button>
     <button class="link" data-c="${h(end)}">Encerrar treino</button></div>`;
