@@ -393,6 +393,18 @@ function vCfg() {
     </div>
     <p class="mut sm" style="margin:10px 4px">Apenas um conjunto fica ativo por vez.</p>
     <h2>Dados</h2>
+    <button class="btn danger" style="margin-bottom:10px" data-c="${h(() => {
+      modal = {
+        title: 'Limpar apenas treinos?',
+        text: 'Isso apaga os treinos feitos e o relatório. Exercícios e conjuntos de séries continuam. Não dá para desfazer.',
+        ok: 'Apagar treinos',
+        fn: () => {
+          S.history = []; S.current = null;
+          for (const p of S.programs) p.last = null; // sem histórico, o app pergunta de novo a última série
+          done = null; draft = null; rep_ = { ex: null, pt: null, y: null, m: null };
+        }
+      };
+    })}">Limpar apenas treinos</button>
     <button class="btn danger" data-c="${h(() => {
       modal = {
         title: 'Limpar tudo?',
