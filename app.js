@@ -184,6 +184,13 @@ function vWorkout(d, c) {
   let dots = '';
   for (let i = 1; i <= it.sets; i++) dots += `<span class="dot ${i < c.set ? 'ok' : i === c.set ? 'now' : ''}"></span>`;
 
+  // botões − e +: mudam o peso de 5 em 5 sem redesenhar a tela
+  const step = d => {
+    const el = $('w');
+    el.value = draft = fmt(Math.max(0, (num(el.value) || 0) + d));
+    el.classList.remove('bad');
+    return false;
+  };
   const confirmSet = () => {
     const w = num($('w').value);
     if (w == null || w < 0) { $('w').classList.add('bad'); return false; }
@@ -217,7 +224,9 @@ function vWorkout(d, c) {
     <div class="sets"><div class="t">Série <em>${c.set}</em> de ${it.sets}</div>${dots}</div>
     <label for="w">Peso que estou fazendo agora</label>
     <div class="wrow">
+      <button class="stepb" data-c="${h(() => step(-5))}" aria-label="Diminuir 5">−</button>
       <input id="w" type="text" inputmode="decimal" autocomplete="off" value="${esc(val)}" data-i="${h(v => { draft = v; })}">
+      <button class="stepb" data-c="${h(() => step(5))}" aria-label="Aumentar 5">+</button>
       ${unitSeg(S.unit, u => { draft = $('w').value; S.unit = u; })}
     </div>
     <button class="btn" data-c="${h(confirmSet)}">Confirmar</button>
