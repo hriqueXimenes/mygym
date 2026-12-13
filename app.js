@@ -193,7 +193,15 @@ function vWorkout(d, c) {
     if (c.set > it.sets) { c.item++; c.set = 1; }
     if (c.item >= d.items.length) finish();
   };
-  const skip = () => { draft = null; c.item++; c.set = 1; if (c.item >= d.items.length) finish(); };
+  const skip = () => {
+    draft = $('w').value;
+    modal = {
+      title: 'Pular exercício?',
+      text: `Tem certeza que quer pular “${ex.name}”? As séries que faltam dele não serão registradas.`,
+      ok: 'Pular',
+      fn: () => { draft = null; c.item++; c.set = 1; if (c.item >= d.items.length) finish(); }
+    };
+  };
   const end = () => {
     const msg = c.entries.length ? 'Encerrar o treino agora? O que já foi registrado fica salvo.'
       : 'Cancelar este treino? Nada foi registrado ainda.';
