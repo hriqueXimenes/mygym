@@ -14,7 +14,7 @@ let H = [];               // handlers da tela atual
 let rep_ = { ex: null, pt: null, y: null, m: null }; // seleção no Relatório
 let lastView = '';
 let lastTarget = null;
-let modal = null;          // { title, text, ok, fn } — confirmação na tela
+let modal = null;          // { title, text, ok, fn, type? } (type: palavra que precisa ser digitada) — confirmação na tela
 
 function load() {
   try {
@@ -436,7 +436,7 @@ function vCfg() {
       modal = {
         title: 'Limpar apenas treinos?',
         text: 'Isso apaga os treinos feitos e o relatório. Exercícios e conjuntos de séries continuam. Não dá para desfazer.',
-        ok: 'Apagar treinos',
+        ok: 'Apagar treinos', type: 'mygym',
         fn: () => {
           S.history = []; S.current = null;
           for (const p of S.programs) p.last = null; // sem histórico, o app pergunta de novo a última série
@@ -448,7 +448,7 @@ function vCfg() {
       modal = {
         title: 'Limpar tudo?',
         text: 'Isso apaga exercícios, conjuntos de séries, treinos e todo o relatório deste aparelho. Não dá para desfazer.',
-        ok: 'Apagar tudo',
+        ok: 'Apagar tudo', type: 'mygym',
         fn: () => { S = blank(); done = null; draft = null; rep_ = { ex: null, pt: null, y: null, m: null }; R = { v: 'root' }; }
       };
     })}">Limpar tudo</button>`;
@@ -594,7 +594,13 @@ function render() {
     html += `<div class="overlay" data-c="${h(el => { if (el !== lastTarget) return false; modal = null; })}">
       <div class="modal" role="dialog" aria-modal="true">
         <div class="mt">${esc(m.title)}</div><p class="mut">${esc(m.text)}</p>
-        <button class="btn del" data-c="${h(() => { modal = null; m.fn(); })}">${esc(m.ok)}</button>
+        ${m.type ? `<div><label for="mc">Se realmente quer deletar, digite: <b style="color:var(--txt)">${esc(m.type)}</b></label>
+          <input id="mc" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+            placeholder="${esc(m.type)}" data-i="${h(() => {})}"></div>` : ''}
+        <button class="btn del" data-c="${h(() => {
+          if (m.type && $('mc').value.trim().toLowerCase() !== m.type) { $('mc').classList.add('bad'); return false; }
+          modal = null; m.fn();
+        })}">${esc(m.ok)}</button>
         <button class="btn ghost" data-c="${h(() => { modal = null; })}">Cancelar</button>
       </div></div>`;
   }
