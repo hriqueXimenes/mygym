@@ -605,6 +605,13 @@ document.addEventListener('input', e => {
   if (fn) { const again = fn(el.value, el); save(); if (again === true) render(); }
 });
 
+// Ao tocar no campo de peso, seleciona tudo: digitar já substitui o valor sugerido.
+document.addEventListener('focusin', e => {
+  const el = e.target;
+  if (el.id !== 'w') return;
+  setTimeout(() => { try { el.setSelectionRange(0, el.value.length); } catch (err) { el.select(); } }, 0);
+});
+
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
